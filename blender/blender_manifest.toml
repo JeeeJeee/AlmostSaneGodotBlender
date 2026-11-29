@@ -1,7 +1,7 @@
 schema_version = "1.0.0"
 
 id = "AlmostSaneGodotExporter"
-version = "0.1.0"
+version = "0.2.2"
 name = "AlmostSaneGodotExporter"
 tagline = "Improves the mesh workflow when working with Godot"
 maintainer = "JeeeJeee"
