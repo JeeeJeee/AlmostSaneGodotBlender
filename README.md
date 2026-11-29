@@ -1,6 +1,6 @@
 Almost Sane Godot Blender
 ---
-*(Previously maintained separate repos for the godot importer and blender exporter. Now I merged them into this one repo here)*
+*(Previously maintained separate repos for the godot importer and blender exporter. Now I merged them into this one repo here)*  
 I have found Godot's 3D workflow to be extremely painful to work with, so I've spent some time making these two addons.
 You model and set things up in Blender, export, and Godot builds the right nodes on import.
 
