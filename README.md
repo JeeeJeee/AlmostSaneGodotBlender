@@ -24,7 +24,8 @@ Blender 4.4 and 5.1, Godot 4.7.2
 
 ### Install
 - **Blender**: download the extension zip from the **Releases** tab and install it in Blender. *Don't download a zip of the whole repository, Blender can't install that.* Then set your `project.godot` in the addon preferences.
-- **Godot**: copy `godot/addons/AlmostSaneGodotImporter` into your project's `addons/` folder and enable the plugin.
+- **Godot**: copy `godot/addons/AlmostSaneGodotImporter` into your project's `addons/` folder and enable the plugin. 
+  - **(Or grab the addon folder directly from the `releases`)**
 
 How each side works and how to extend it is in its own readme: [Blender](blender/readme.md), [Godot](godot/addons/AlmostSaneGodotImporter/readme.md).
 
