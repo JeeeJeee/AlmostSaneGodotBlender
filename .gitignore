@@ -1,0 +1,22 @@
+# python
+__pycache__/
+*.py[cod]
+
+# blender extension build output (blender/build.ps1)
+blender/dist/
+
+# godot
+.godot/
+.import/
+
+# editors
+.idea/
+.vscode/
+*~
+*.swp
+
+# os
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store

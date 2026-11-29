@@ -1,0 +1,35 @@
+schema_version = "1.0.0"
+
+id = "AlmostSaneGodotExporter"
+version = "0.1.0"
+name = "AlmostSaneGodotExporter"
+tagline = "Improves the mesh workflow when working with Godot"
+maintainer = "JeeeJeee"
+type = "add-on"
+
+# # Optional: link to documentation, support, source files, etc
+website = "https://github.com/JeeeJeee/AlmostSaneGodotBlender"
+
+# # Optional: tag list defined by Blender and server, see:
+# # https://docs.blender.org/manual/en/dev/advanced/extensions/tags.html
+tags = ["Import-Export"]
+
+blender_version_min = "4.4.0"
+# # Optional: Blender version that the extension does not support, earlier versions are supported.
+# # This can be omitted and defined later on the extensions platform if an issue is found.
+# blender_version_max = "5.1.0"
+
+# License conforming to https://spdx.org/licenses/ (use "SPDX: prefix)
+# https://docs.blender.org/manual/en/dev/advanced/extensions/licenses.html
+license = [
+  "SPDX:GPL-3.0-or-later",
+]
+
+# Files left out of the zip made by build.ps1 (blender --command extension build)
+[build]
+paths_exclude_pattern = [
+  "/.*",            # .git, .gitignore, editor folders
+  "__pycache__/",
+  "/dist/",
+  "/build.ps1",
+]
