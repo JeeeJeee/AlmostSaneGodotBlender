@@ -305,6 +305,16 @@ def get_material_godot_path(mat) -> str:
     return value if isinstance(value, str) else ""
 
 
+def _blend_relative_path(abs_path: str) -> str:
+    """abs_path as a //relative path to the .blend. Stays absolute if the .blend is unsaved or on another drive."""
+    if not bpy.data.filepath:
+        return abs_path
+    try:
+        return bpy.path.relpath(abs_path)
+    except ValueError:
+        return abs_path
+
+
 def _load_texture_image(texture: dict, project_dir: str):
     """The image behind the texture's res:// path, or None if there is none or the file is missing."""
     tex_res = texture.get(sge_statics.MATERIAL_TEXTURE_KEY_PATH)
@@ -315,6 +325,7 @@ def _load_texture_image(texture: dict, project_dir: str):
         print(f"[Godot Loader] texture not found: {tex_res}")
         return None
     image = bpy.data.images.load(tex_abs, check_existing=True)
+    image.filepath = _blend_relative_path(tex_abs)
     image.reload()  # pick up changes on refresh
     try:
         image.colorspace_settings.name = texture.get(sge_statics.MATERIAL_TEXTURE_KEY_COLORSPACE, 'Non-Color')
