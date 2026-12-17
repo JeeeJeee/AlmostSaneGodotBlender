@@ -177,6 +177,8 @@ def abs_to_res(abs_path: str, project_dir: str) -> str:
 # ============================== materials ==============================
 # Godot writes a manifest of its materials plus thumbnails into SGE_GODOT_PREVIEW_DIR.
 # bpy materials store the res:// path of one as a plain string custom property, which ends up in the glTF extras.
+# A material is either a preview (nodes built from the manifest) or link-only (any material, e.g. DecalMachine's,
+# replaced by the godot material on import, its nodes are left alone).
 
 MATERIAL_NONE = 'NONE'
 
@@ -305,6 +307,21 @@ def get_material_godot_path(mat) -> str:
     return value if isinstance(value, str) else ""
 
 
+def is_link_only(mat) -> bool:
+    return bool(mat and mat.get(sge_statics.SGE_MATERIAL_GODOT_LINK_ONLY, False))
+
+
+def link_godot_material(mat, res_path: str):
+    """Makes mat a link-only material for res_path, keeping its nodes. An empty res_path removes the link."""
+    if res_path:
+        mat[sge_statics.SGE_MATERIAL_GODOT_PATH] = res_path
+        mat[sge_statics.SGE_MATERIAL_GODOT_LINK_ONLY] = True
+        return
+    for key in (sge_statics.SGE_MATERIAL_GODOT_PATH, sge_statics.SGE_MATERIAL_GODOT_LINK_ONLY):
+        if key in mat.keys():
+            del mat[key]
+
+
 def _blend_relative_path(abs_path: str) -> str:
     """abs_path as a //relative path to the .blend. Stays absolute if the .blend is unsaved or on another drive."""
     if not bpy.data.filepath:
@@ -413,7 +430,8 @@ def get_preview_material(res_path: str, project_dir: str):
     """The bpy material previewing res_path: the one already storing that path, or a new one named after it.
     Its node tree is (re)built from the manifest."""
     entry = MATERIALS.get(res_path, {})
-    mat = next((m for m in bpy.data.materials if m.library is None and get_material_godot_path(m) == res_path), None)
+    mat = next((m for m in bpy.data.materials
+                if m.library is None and not is_link_only(m) and get_material_godot_path(m) == res_path), None)
     if mat is None:
         mat = bpy.data.materials.new(material_name(res_path, entry))
         mat[sge_statics.SGE_MATERIAL_GODOT_PATH] = res_path
@@ -423,11 +441,11 @@ def get_preview_material(res_path: str, project_dir: str):
 
 
 def rebuild_preview_materials(project_dir: str) -> int:
-    """Rebuilds the node tree of every material whose stored path is in the manifest. Returns how many."""
+    """Rebuilds the node tree of every preview material whose stored path is in the manifest. Returns how many."""
     count = 0
     for mat in bpy.data.materials:
         entry = MATERIALS.get(get_material_godot_path(mat))
-        if entry and mat.library is None:
+        if entry and mat.library is None and not is_link_only(mat):
             build_preview_material(mat, entry, project_dir)
             count += 1
     return count
@@ -435,10 +453,10 @@ def rebuild_preview_materials(project_dir: str) -> int:
 
 def assign_godot_material(obj, res_path: str, project_dir: str):
     """Puts the preview material of res_path into obj's active material slot (adds a slot if there is none).
-    An empty res_path clears the stored path from the slot's material instead."""
+    An empty res_path clears the stored path from the slot's material instead, unless that one is link-only."""
     if not res_path:
         mat = obj.active_material
-        if mat and sge_statics.SGE_MATERIAL_GODOT_PATH in mat.keys():
+        if mat and not is_link_only(mat) and sge_statics.SGE_MATERIAL_GODOT_PATH in mat.keys():
             del mat[sge_statics.SGE_MATERIAL_GODOT_PATH]  # None: export no key at all
         return
 

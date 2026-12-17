@@ -26,12 +26,25 @@ def unregister():
 def get_material_enum(obj: bpy.types.Object):
     # the stored res:// path maps to the item's value, the int itself is never stored, the list can change.
     # A path that isn't in the manifest reads as None but stays stored, the panel warns about it.
-    return godot_helpers.material_value_from_path(godot_helpers.get_material_godot_path(obj.active_material))
+    mat = obj.active_material
+    if godot_helpers.is_link_only(mat):
+        return 0
+    return godot_helpers.material_value_from_path(godot_helpers.get_material_godot_path(mat))
 
 
 def set_material_enum(obj: bpy.types.Object, value):
     godot_helpers.assign_godot_material(
         obj, godot_helpers.material_path_from_value(value), godot_helpers.get_project_dir())
+
+
+def get_link_enum(mat: bpy.types.Material):
+    if not godot_helpers.is_link_only(mat):
+        return 0
+    return godot_helpers.material_value_from_path(godot_helpers.get_material_godot_path(mat))
+
+
+def set_link_enum(mat: bpy.types.Material, value):
+    godot_helpers.link_godot_material(mat, godot_helpers.material_path_from_value(value))
 
 
 def register_attribs():
@@ -45,11 +58,23 @@ def register_attribs():
                 get=get_material_enum,
                 set=set_material_enum
             ))
+    setattr(bpy.types.Material,
+            sge_statics.SGE_MATERIAL_GODOT_LINK_ENUM,
+            bpy.props.EnumProperty(
+                name="Replace On Import",
+                description="Godot material that replaces this material on import. Keeps this material as it is, "
+                            "for materials made by other addons (DecalMachine) or plain placeholders",
+                items=godot_helpers.get_material_items,
+                get=get_link_enum,
+                set=set_link_enum
+            ))
 
 
 def unregister_attribs():
     if hasattr(bpy.types.Object, sge_statics.SGE_MATERIAL_GODOT_ENUM):
         delattr(bpy.types.Object, sge_statics.SGE_MATERIAL_GODOT_ENUM)
+    if hasattr(bpy.types.Material, sge_statics.SGE_MATERIAL_GODOT_LINK_ENUM):
+        delattr(bpy.types.Material, sge_statics.SGE_MATERIAL_GODOT_LINK_ENUM)
 
 
 def can_have_materials(obj) -> bool:
@@ -87,6 +112,13 @@ def draw_material_picker(layout, context):
     row.prop(obj, sge_statics.SGE_MATERIAL_GODOT_ENUM, text='')
     row.operator(sge_statics.SGE_ID_SEARCH_GODOT_MATERIAL, icon='VIEWZOOM', text="")
 
+    if mat and mat.library is None:
+        col = layout.column(align=True)
+        col.label(text='Replace on import (keeps this material):')
+        row = col.row(align=True)
+        row.prop(mat, sge_statics.SGE_MATERIAL_GODOT_LINK_ENUM, text='')
+        row.operator(sge_statics.SGE_ID_SEARCH_GODOT_MATERIAL, icon='VIEWZOOM', text="").link_only = True
+
     stored = godot_helpers.get_material_godot_path(mat)
     problem = godot_helpers.material_problem(stored)
     if problem:
@@ -94,7 +126,7 @@ def draw_material_picker(layout, context):
         col.label(text='Godot material not found:', icon='ERROR')
         col.label(text=stored)
     elif stored:
-        layout.label(text=stored)
+        layout.label(text=('Linked: ' if godot_helpers.is_link_only(mat) else 'Preview: ') + stored)
 
 
 class SGE_PT_GodotMaterialSidebarPanel(bpy.types.Panel):
@@ -154,6 +186,14 @@ class SGE_OT_SearchGodotMaterial(bpy.types.Operator):
     bl_property = 'material'
 
     material: bpy.props.EnumProperty(items=godot_helpers.get_material_items)  # type: ignore
+    # link the active material to the picked one instead of swapping in its preview
+    link_only: bpy.props.BoolProperty(default=False, options={'SKIP_SAVE'})  # type: ignore
+
+    @classmethod
+    def description(cls, context, properties):
+        if properties.link_only:
+            return 'Search the godot materials by name and link the active material to the picked one, keeping its nodes'
+        return cls.bl_description
 
     @classmethod
     def poll(cls, context):
@@ -165,6 +205,13 @@ class SGE_OT_SearchGodotMaterial(bpy.types.Operator):
 
     def execute(self, context):
         res_path = '' if self.material == godot_helpers.MATERIAL_NONE else self.material
+        if self.link_only:
+            mat = context.object.active_material
+            if not mat or mat.library is not None:
+                self.report({'ERROR'}, 'The active slot has no local material to link')
+                return {'CANCELLED'}
+            godot_helpers.link_godot_material(mat, res_path)
+            return {'FINISHED'}
         godot_helpers.assign_godot_material(context.object, res_path, godot_helpers.get_project_dir(context))
         return {'FINISHED'}
 

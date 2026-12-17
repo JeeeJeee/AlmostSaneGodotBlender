@@ -60,6 +60,9 @@ SGE_ID_REFRESH_GODOT_PROJECT = 'sge_scene.refresh_godot_project'
 # godot materials: the string custom property on the bpy material is what gets exported (glTF extras), the enum is only the UI
 SGE_MATERIAL_GODOT_PATH = 'sge_material_godot_path'
 SGE_MATERIAL_GODOT_ENUM = 'sge_object_godot_material_enum' # on the object, picks for its active material slot
+# set on a material linked to a godot material without being its preview: its nodes are never rebuilt
+SGE_MATERIAL_GODOT_LINK_ONLY = 'sge_material_godot_link_only'
+SGE_MATERIAL_GODOT_LINK_ENUM = 'sge_material_godot_link_enum' # on the material, links it without touching the slot or nodes
 SGE_ID_REFRESH_GODOT_MATERIALS = 'sge_scene.refresh_godot_materials'
 SGE_ID_SEARCH_GODOT_MATERIAL = 'sge_object.search_godot_material'
 # written by Godot's Project > Tools > Export Material Previews for Blender, relative to the project dir

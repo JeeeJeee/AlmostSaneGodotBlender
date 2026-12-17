@@ -19,6 +19,7 @@ Blender 4.4 and 5.1, Godot 4.7.2
 - Adding convex and box collision shapes in Blender, with Godot's collision layers and masks *(no scene inheritance in Godot needed)*
 - Nav meshes, either from the mesh or baked in Godot
 - Picking Godot materials in Blender, with thumbnails and rough preview materials, that replace the glTF materials on import. *(No more annoying `Advanced Import` | `Use External` checkbox needed)*
+  - Or link any Blender material (e.g. a DecalMachine trim sheet, or a blank placeholder) to a Godot material without changing it: **Replace on import** in the Godot Material panel.
 - Convenience functions for scene export (*moving/rotating objects to zero*)
 - Extending both sides for your own project: your own object types, panels and export checks in Blender, your own import code in Godot (GDScript or C#)
 
